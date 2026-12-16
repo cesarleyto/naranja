@@ -10,7 +10,7 @@ heroImage: "/assets/images/blog/vania-maynez.jpg"
 
 Durante la visita de **Jorge Álvarez Máynez** a Oaxaca, **Vania Talamantes** —originaria de Santo Domingo Tehuantepec e integrante de la Comisión Operativa Provisional de Movimiento Ciudadano en el estado— tomó la palabra desde un lugar que pocas veces se ve en la política: el duelo reciente por su hermano, a doce días de haberlo despedido, y la convicción de levantarse al día siguiente como lo hacen las mujeres oaxaqueñas cuando toca seguir adelante.
 
-<img src="/assets/blog/vania-maynez.jpg" alt="Vania Talamantes durante la visita de Jorge Álvarez Máynez a Oaxaca" />
+<img src="/assets/images/blog/vania-maynez.jpg" alt="Vania Talamantes durante la visita de Jorge Álvarez Máynez a Oaxaca" />
 
 ### Seguridad, ocho regiones y política sin acarreo
 

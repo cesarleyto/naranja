@@ -10,7 +10,7 @@ heroImage: "/assets/images/blog/alenovoto.jpg"
 
 La primavera lo hizo de nuevo: aprobaron al vapor y por mayoría una cuenta pública que dejó sin ejercer más de **4,800 millones de pesos** en uno de los estados con más carencias del país. Una sesión de apenas una hora no alcanza para revisar a fondo un documento de 80 hojas donde está en juego el dinero de la gente.
 
-<img src="/assets/blog/alenovoto.jpg" alt="Ale Morlán en el Congreso frente a la votación de la cuenta pública" />
+<img src="/assets/images/blog/alenovoto.jpg" alt="Ale Morlán en el Congreso frente a la votación de la cuenta pública" />
 
 ### Así se sintieron los subejercicios en lo más básico
 

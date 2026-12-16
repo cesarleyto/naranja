@@ -10,7 +10,7 @@ heroImage: "/assets/images/blog/alevsrueda.jpg"
 
 No era cualquier tema: **Ale Morlán** subió a tribuna para defender algo tan justo como una **pensión digna para nuestros policías municipales**, y desde la Mesa Directiva encabezada por la morenista **Cony Rueda** la interrumpieron en pleno punto de acuerdo hasta mandar a receso.
 
-<img src="/assets/blog/alevsrueda.jpg" alt="Ale Morlán en tribuna frente a la Mesa Directiva encabezada por Cony Rueda" />
+<img src="/assets/images/blog/alevsrueda.jpg" alt="Ale Morlán en tribuna frente a la Mesa Directiva encabezada por Cony Rueda" />
 
 ### Quién trae agenda ciudadana y quién apaga el debate
 

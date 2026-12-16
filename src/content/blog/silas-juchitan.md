@@ -10,7 +10,7 @@ heroImage: "/assets/images/blog/silas20dic.jpg"
 
 **Silas O. Carrasco Hernández** cuenta con 12 años de experiencia en el servicio público, trabajo social y comunitario, participación en la organización social **Guenda Sti Xcuidi**, impulso al deporte y cercanía con la gente, apostando por construir un nuevo futuro sin deberle nada a nadie.
 
-<img src="/assets/blog/silas20dic.jpg" alt="Convocatoria a la toma de protesta de Silas O. Carrasco Hernández en Juchitán" />
+<img src="/assets/images/blog/silas20dic.jpg" alt="Convocatoria a la toma de protesta de Silas O. Carrasco Hernández en Juchitán" />
 
 ### ¡Nuu né laadu, biche' Silas!
 
