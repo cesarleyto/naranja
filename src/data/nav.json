@@ -2,22 +2,18 @@
   "showSocials": true,
   "enlaces": [
     {
-      "texto": "Inicio",
+      "texto": "Blog",
       "url": "/"
     },
     {
-      "texto": "Sobre Mi",
-      "url": "/sobre-mi"
-    },
-    {
-      "texto": "Blog",
-      "url": "/blog"
+      "texto": "Nosotros",
+      "url": "/nosotros"
     }
   ],
   "botones": [
     {
-      "texto": "¡Agenda vía WhatsApp!",
-      "url": "https://wa.me/529710000000"
+      "texto": "¡Síguenos en Facebook!",
+      "url": "https://www.facebook.com/naranjada.oax"
     }
   ]
 }

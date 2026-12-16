@@ -1,0 +1,80 @@
+---
+/* src/pages/404.astro */
+import Layout from '../layouts/Layout.astro';
+import settings from '../data/settings.json';
+---
+
+<Layout
+  title="404 | Se perdió la naranjada"
+  description={settings.description}
+>
+  <section class="error-404-section">
+    <div class="fondo-default error-404-card">
+      <span class="tag-mono fondo-acento error-404-badge">
+        ERROR 404 · SE PERDIÓ LA NOTA
+      </span>
+
+      <h1 class="tilt-left error-404-code">404</h1>
+
+      <p class="error-404-copy">
+        Esta página se fue por un vaso de agua fresca y ya no regresó. O se perdió en la banqueta, o nunca existió, pero en unos segundos te devolvemos a la portada antes de que se caliente la naranjada. 🍊
+      </p>
+
+      <a href="/" class="btn-principal">
+        <span>Regresar a la portada</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <script is:inline>
+    setTimeout(() => {
+      window.location.href = '/';
+    }, 5000);
+  </script>
+</Layout>
+
+<style>
+  .error-404-section {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(2rem, 6vw, 4.5rem) clamp(0.85rem, 3.5vw, 2rem);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .error-404-card {
+    width: 100%;
+    max-width: 720px;
+    border-radius: var(--radius-card);
+    border: 2px solid var(--titulos-default-color);
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 2.75rem);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .error-404-badge {
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--radius-capsule);
+    display: inline-block;
+  }
+
+  .error-404-code {
+    font-size: clamp(4.5rem, 14vw, 7.5rem);
+    color: var(--color-acento);
+    line-height: 1;
+  }
+
+  .error-404-copy {
+    font-size: 1.02rem;
+    max-width: 52ch;
+    opacity: 0.9;
+  }
+</style>

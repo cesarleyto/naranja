@@ -1,211 +1,319 @@
 ---
-/* src/pages/blog/[slug].astro */
+// src/pages/blog/[slug].astro
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import settings from '../../data/settings.json';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
-  return posts.map((post: any) => ({
-    params: { slug: post.id }, 
+  return posts.map((post) => ({
+    params: { slug: post.id },
     props: { post },
   }));
 }
 
-const { post } = Astro.props as { post: any };
+const { post } = Astro.props;
 const { Content } = await render(post);
 
-// --- MÓDULO DE AUTOR DINÁMICO LEYENDO TUS ARCHIVOS .MD ---
-const autoresFiles = import.meta.glob('../../data/autores/*.md', { eager: true });
-let autorData = null;
+// Categorías del esquema en content.config.ts
+const rawCategory = post.data.category;
+const categories = Array.isArray(rawCategory)
+  ? rawCategory
+  : rawCategory
+    ? [rawCategory]
+    : ['Nota'];
 
-if (post.data.author) {
-  for (const path in autoresFiles) {
-    const file = autoresFiles[path] as any;
-    if (file.frontmatter && file.frontmatter.name === post.data.author) {
-      autorData = file.frontmatter;
-      break;
-    }
-  }
-}
-
-// Formateador de fechas
-const formatDate = (date: Date) => {
-  if (!date) return "";
-  return new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(date));
+// Bloque de autor fijo
+const authorProfile = {
+  eyebrow: 'Artículo escrito por',
+  name: 'Naranjada oaxaqueña',
+  description:
+    'Un ente editorial no reconocido que apareció entre el calor de Oaxaca, un vaso bien frío y las ganas de decir las cosas sin tanto protocolo. No pedimos permiso ni gafete, pero sí ponemos el tema sobre la mesa.',
+  avatar: '/assets/images/autores/foto.jpg',
+  facebookUrl: 'https://www.facebook.com/naranjada.oax',
 };
 
-// SOPORTE TOTAL PARA LAS 7 REDES SOCIALES DEL FORMULARIO
-const getSocialSvg = (platform: string) => {
-  const p = platform.toLowerCase();
-  if (p.includes('facebook')) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>';
-  if (p.includes('instagram')) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>';
-  if (p.includes('tiktok')) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>';
-  if (p.includes('spotify')) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 11.5c2.5-1 5.5-1 8 0"/><path d="M9 14c2-.7 4-.7 6 0"/><path d="M7 9c3.5-1.5 6.5-1.5 10 0"/></svg>';
-  if (p.includes('linkedin')) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>';
-  if (p.includes('x') || p.includes('twitter')) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>';
-  if (p.includes('youtube')) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="4.5" rx="4" ry="4"/><polygon points="10 9 15 12 10 15 10 9"/></svg>';
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
-};
+const formattedDate = post.data.pubDate
+  ? post.data.pubDate
+      .toLocaleDateString('es-MX', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+      .toUpperCase()
+  : '';
+
+const pageUrl = new URL(`/blog/${post.id}/`, Astro.site ?? Astro.url.origin).toString();
+const shareText = `${post.data.title} — ${settings.title}`;
+const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${pageUrl}`)}`;
+const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
+const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`;
+const instagramUrl = 'https://www.instagram.com/';
+
+// Markdown descargable (frontmatter + cuerpo original)
+const rawMarkdown = `---
+title: "${post.data.title}"
+description: "${post.data.description}"
+author: "naranjada"
+category: ${JSON.stringify(rawCategory ?? categories)}
+pubDate: "${post.data.pubDate ? post.data.pubDate.toISOString().slice(0, 10) : ''}"
+heroImage: "${post.data.heroImage ?? ''}"
 ---
 
-<Layout 
-  title={post.data.title} 
-  description={post.data.description} 
+${post.body ?? ''}
+`;
+const mdDataHref = `data:text/markdown;charset=utf-8,${encodeURIComponent(rawMarkdown)}`;
+---
+
+<Layout
+  title={post.data.title}
+  description={post.data.description}
   image={post.data.heroImage}
 >
-  
-  <div class="blog-post-container" style="max-width: 950px; margin: 3rem auto 6rem; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 3.5rem;">
-    
-    <div class="post-hero-wrapper">
-      {post.data.heroImage && (
-        <div class="hero-aspect-ratio" style={`background-image: url('${post.data.heroImage}');`}>
-          <div class="hero-dark-gradient"></div>
-          
-          <div class="hero-text-overlay">
-            {post.data.category && (
-              <span class="btn-principal tag-mono" style="padding: 0.4rem 1.2rem; font-size: 0.75rem; pointer-events: none; margin-bottom: 1.5rem; align-self: flex-start; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-                {post.data.category}
-              </span>
-            )}
-            <h1 class="hero-title">
-              {post.data.title}
-            </h1>
-          </div>
+  <div style="max-width: 1120px; margin: 0 auto; padding: clamp(1rem, 3vw, 2.5rem) clamp(0.85rem, 3.5vw, 2rem);">
+    <!-- BLOQUE DE PORTADA (100% DE ANCHO DISPONIBLE, JUSTIFICADO A LA IZQUIERDA) -->
+    <section
+      class="fondo-default"
+      style="width: 100%; border-radius: var(--radius-card); border: 2px solid var(--titulos-default-color); padding: clamp(1.25rem, 4vw, 2.75rem); margin-bottom: clamp(1.25rem, 4vw, 2.75rem);"
+    >
+      <div style="width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: stretch; text-align: left; gap: 1.15rem;">
+        <!-- Categorías -->
+        <div style="width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.5rem;">
+          {categories.map((cat) => (
+            <span
+              class="tag-mono fondo-acento"
+              style="padding: 0.35rem 0.85rem; border-radius: var(--radius-capsule); display: inline-block;"
+            >
+              {cat}
+            </span>
+          ))}
         </div>
-      )}
-    </div>
 
-    <main class="content-block fondo-default" style="border-radius: var(--radius-card, 24px); box-shadow: 0 15px 40px rgba(0,0,0,0.04); padding: 4rem 3.5rem;">
-      <article class="contenido-cliente">
-        <Content />
-      </article>
+        <!-- Título al 100% del ancho -->
+        <h1
+          class="tilt-left"
+          style="width: 100%; max-width: 100%; font-size: clamp(2.1rem, 5vw, 3.75rem);"
+        >
+          {post.data.title}
+        </h1>
 
-      {/* FECHA DE PUBLICACIÓN */}
-      {post.data.pubDate && (
-        <div style="margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.06); text-align: left;">
-          <p style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--texto-default-color); opacity: 0.6; margin: 0;">
-            Fecha de publicación: {formatDate(post.data.pubDate)}
+        {post.data.description && (
+          <p style="width: 100%; max-width: 100%; font-size: 1.02rem;">
+            {post.data.description}
           </p>
-        </div>
-      )}
-    </main>
-
-    <div style="display: flex; justify-content: center; width: 100%;">
-      <a href="/blog" class="btn-outline">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(180deg);">
-          <line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-        <span>Volver al Blog</span>
-      </a>
-    </div>
-
-    {autorData && (
-      <section class="author-capsule fondo-default">
-        
-        {/* AVATAR (Aumentado a 120px) */}
-        <div class="author-avatar-container">
-          <img src={autorData.avatar || "/assets/images/autores/placeholder.jpg"} alt={autorData.name} class="author-avatar" />
-        </div>
-
-        {/* INFO DEL AUTOR */}
-        <div class="author-text-container">
-          <span style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--titulos-default-color);">
-            Publicado por
-          </span>
-          <h3 style="font-size: 1.35rem; margin: 0; color: var(--titulos-default-color);">
-            {autorData.name}
-          </h3>
-          <p style="font-size: 0.95rem; opacity: 0.8; margin: 0; color: var(--texto-default-color);">
-            {autorData.description}
-          </p>
-        </div>
-
-        {/* REDES SOCIALES DEL AUTOR */}
-        {autorData.redes && autorData.redes.length > 0 && (
-          <div class="author-socials-container">
-            {autorData.redes.map((redObj: any) => (
-              <a href={redObj.url} target="_blank" rel="noopener noreferrer" class="social-author-link" title={redObj.red} set:html={getSocialSvg(redObj.red)} />
-            ))}
-          </div>
         )}
 
-      </section>
-    )}
+        <!-- Fecha en mayúsculas + botón outline DESCARGAR MD -->
+        <div style="width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 1rem;">
+          {formattedDate && (
+            <time
+              datetime={post.data.pubDate?.toISOString()}
+              style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; opacity: 0.85;"
+            >
+              {formattedDate}
+            </time>
+          )}
+          <a
+            href={mdDataHref}
+            download={`${post.id}.md`}
+            class="btn-outline"
+            style="padding: 0.45rem 0.95rem; font-size: 0.72rem;"
+          >
+            DESCARGAR MD
+          </a>
+        </div>
 
+        <!-- Botones de compartir -->
+        <div style="width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 0.6rem; padding-top: 0.25rem;">
+          <button
+            type="button"
+            class="btn-principal"
+            data-copy-url={pageUrl}
+            style="padding: 0.6rem 1.1rem; font-size: 0.74rem;"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span data-share-label>COPIAR ENLACE</span>
+          </button>
+
+          <a
+            href={whatsappShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-outline"
+            aria-label="Compartir en WhatsApp"
+            title="Compartir en WhatsApp"
+            style="padding: 0.55rem 1rem; font-size: 0.74rem;"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.4-4.8-5.6-5-.2-.2-1.3-1.8-1.3-3.4s.8-2.4 1.1-2.7c.3-.3.7-.4.9-.4h.7c.2 0 .5-.1.8.6.3.7 1 2.4 1.1 2.6.1.2.1.4 0 .6-.1.2-.2.4-.4.6-.2.2-.4.4-.5.6-.2.2-.4.4-.2.7.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.4.2.6.1.8-.1.2-.2.9-1.1 1.2-1.4.2-.4.5-.3.8-.2.3.1 2.1 1 2.5 1.2.4.2.6.3.7.4.1.2.1.8-.1 1.5z" />
+            </svg>
+            <span>COMPARTIR</span>
+          </a>
+
+          <a
+            href={facebookShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-outline"
+            aria-label="Compartir en Facebook"
+            title="Compartir en Facebook"
+            style="padding: 0.55rem 1rem; font-size: 0.74rem;"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.7v3.2h2.8V22h3z" />
+            </svg>
+            <span>COMPARTIR</span>
+          </a>
+
+          <a
+            href={xShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-outline"
+            aria-label="Compartir en X"
+            title="Compartir en X"
+            style="padding: 0.55rem 1rem; font-size: 0.74rem;"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.2 2h3.1l-6.8 7.8L22.5 22h-6.3l-4.9-6.4L5.7 22H2.6l7.3-8.4L2 2h6.4l4.4 5.9L18.2 2zm-1.1 18.1h1.7L7.5 3.8H5.7l11.4 16.3z" />
+            </svg>
+            <span>COMPARTIR</span>
+          </a>
+
+          <a
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-outline"
+            aria-label="Compartir en Instagram"
+            title="Copia el enlace y abre Instagram"
+            data-copy-url={pageUrl}
+            style="padding: 0.55rem 1rem; font-size: 0.74rem;"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <span>COMPARTIR</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUERPO DE LA ENTRADA DEL BLOG -->
+    <article
+      class="fondo-default blog-article-body"
+      style="border-radius: var(--radius-card); border: 2px solid var(--titulos-default-color); padding: clamp(1.1rem, 4vw, 3rem); margin-bottom: clamp(1.25rem, 4vw, 2.5rem);"
+    >
+      <div style="max-width: 72ch; margin: 0 auto;">
+        <Content />
+      </div>
+    </article>
+
+    <!-- MÓDULO DE AUTOR FIJO -->
+    <section
+      class="fondo-default"
+      style="border-radius: var(--radius-card); border: 2px solid var(--titulos-default-color); padding: clamp(1.25rem, 3.5vw, 2.5rem); margin-bottom: 1.75rem;"
+    >
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: clamp(1.25rem, 3.5vw, 2.25rem);">
+        <img
+          src={authorProfile.avatar}
+          alt={authorProfile.name}
+          style="width: 124px; height: 124px; border-radius: var(--radius-capsule); object-fit: cover; border: 3px solid var(--titulos-default-color); flex-shrink: 0; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);"
+          onmouseover="this.style.transform='scale(1.07) rotate(-2deg)'"
+          onmouseout="this.style.transform='scale(1) rotate(0deg)'"
+        />
+
+        <div style="flex: 1 1 260px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem;">
+          <span class="tag-mono" style="color: var(--color-acento);">{authorProfile.eyebrow}</span>
+          <h2 style="font-size: clamp(1.55rem, 3vw, 2.15rem);">{authorProfile.name}</h2>
+          <p style="font-size: 0.96rem;">{authorProfile.description}</p>
+
+          <div style="padding-top: 0.45rem;">
+            <a
+              href={authorProfile.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-outline"
+              style="padding: 0.6rem 1.1rem; font-size: 0.76rem;"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width: 20px; height: 20px;" aria-hidden="true">
+                <path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.7v3.2h2.8V22h3z" />
+              </svg>
+              <span>Visítanos en Facebook</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOLVER AL INICIO (CENTRADO) -->
+    <div style="display: flex; justify-content: center;">
+      <a href="/" class="btn-principal">
+        ← Volver al inicio
+      </a>
+    </div>
   </div>
 </Layout>
 
 <style>
-  /* PORTADA 16:9 */
-  .post-hero-wrapper {
-    width: 100%; border-radius: var(--radius-card, 24px); overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.06);
+  .blog-article-body :global(h2) {
+    font-size: clamp(1.45rem, 3vw, 2.1rem);
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
   }
-  .hero-aspect-ratio {
-    width: 100%; padding-top: 56.25%; position: relative; background-size: cover; background-position: center; transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+  .blog-article-body :global(h3) {
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    margin-top: 1.6rem;
+    margin-bottom: 0.6rem;
   }
-  .post-hero-wrapper:hover .hero-aspect-ratio { transform: scale(1.04); }
-  .hero-dark-gradient {
-    position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(0, 0, 0, 0.85) 100%); z-index: 1;
+  .blog-article-body :global(p) {
+    margin-bottom: 1.1rem;
   }
-  .hero-text-overlay {
-    position: absolute; bottom: 0; left: 0; width: 100%; padding: 3.5rem 3.5rem; z-index: 2; display: flex; flex-direction: column; transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+  .blog-article-body :global(ul),
+  .blog-article-body :global(ol) {
+    padding-left: 1.35rem;
+    margin-bottom: 1.2rem;
   }
-  .post-hero-wrapper:hover .hero-text-overlay { transform: scale(0.96); }
-  .hero-title {
-    color: #FFFFFF !important; font-size: clamp(1.8rem, 4vw, 2.8rem); text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6); margin: 0; text-wrap: balance;
+  .blog-article-body :global(li) {
+    margin-bottom: 0.45rem;
   }
-
-  /* ESTRUCTURA BASE DEL MÓDULO DE AUTOR (DESKTOP) */
-  .author-capsule {
-    border-radius: var(--radius-card, 24px); 
-    box-shadow: 0 15px 40px rgba(0,0,0,0.04); 
-    padding: 2.5rem; 
-    display: flex; 
-    align-items: center; 
-    gap: 2rem;
+  .blog-article-body :global(blockquote) {
+    border-left: 4px solid var(--color-acento);
+    padding: 0.6rem 1rem;
+    margin: 1.4rem 0;
+    background-color: var(--default-color-similar);
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
   }
-  .author-avatar-container {
-    width: 120px; /* Aumentado a 96px como pediste */
-    height: 120px; 
-    border-radius: 9999px; 
-    overflow: hidden; 
-    box-shadow: 0 8px 20px rgba(0,0,0,0.1); 
-    flex-shrink: 0;
-  }
-  .author-avatar { width: 100%; height: 100%; object-fit: cover; }
-  .author-text-container { flex: 1; display: flex; flex-direction: column; gap: 0.4rem; }
-  .author-socials-container { display: flex; gap: 0.6rem; align-items: center; }
-
-  /* EFECTO BRINCO REDES SOCIALES AUTOR */
-  .social-author-link {
-    width: 40px; height: 40px; border-radius: var(--radius-sm, 8px); background-color: var(--default-color-similar); display: inline-flex; align-items: center; justify-content: center; color: var(--texto-default-color);
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s, color 0.2s !important;
-  }
-  .social-author-link:hover {
-    transform: scale(1.1) translateY(-2px); background-color: var(--color-acento) !important; color: var(--texto-color-acento) !important;
-  }
-  .social-author-link :global(svg) { width: 18px; height: 18px; }
-  
-  /* ESTILOS INTERNOS MARKDOWN */
-  .contenido-cliente :global(p) { margin-bottom: 1.5rem; font-size: 1.1rem; opacity: 0.9; }
-  .contenido-cliente :global(h2), .contenido-cliente :global(h3) { margin-top: 2.5rem; margin-bottom: 1rem; }
-  .contenido-cliente :global(img) { border-radius: var(--radius-sm, 8px); margin: 2rem 0; width: 100%; }
-
-  /* RESPONSIVE: DETALLES DE COLAPSADO AL CENTRO PARA AUTOR */
-
-  @media (max-width: 768px) {
-    .author-capsule {
-      flex-direction: column;
-      text-align: center;
-      padding: 3rem 2rem;
-      gap: 1.5rem;
-    }
-    .author-text-container {
-      align-items: center;
-    }
-    .author-socials-container {
-      justify-content: center;
-      width: 100%;
-    }
+  .blog-article-body :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.5rem auto;
+    border-radius: var(--radius-card);
   }
 </style>
+
+<script is:inline>
+  document.querySelectorAll('[data-copy-url]').forEach((el) => {
+    el.addEventListener('click', async () => {
+      const url = el.getAttribute('data-copy-url') || window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        const label = el.querySelector('[data-share-label]');
+        if (label) {
+          const prev = label.textContent;
+          label.textContent = '¡ENLACE COPIADO!';
+          setTimeout(() => {
+            label.textContent = prev;
+          }, 2000);
+        }
+      } catch (_) {}
+    });
+  });
+</script>
