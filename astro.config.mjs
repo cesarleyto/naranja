@@ -2,5 +2,5 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://naranja.naranjada.workers.dev',
+  site: 'https://blog.naranjada.workers.dev',
 });
