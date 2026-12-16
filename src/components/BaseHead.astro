@@ -7,16 +7,22 @@ interface Props {
 	title?: string;
 	description?: string;
 	image?: string;
+	url?: string;
 }
 
-// Lógica de "Cascada" para SEO (El Fallback que planeaste)
 const {
 	title = settings.title,
 	description = settings.description,
-	image = '/og-image.jpg'
+	image = '/og-image.jpg',
+	url
 } = Astro.props;
 
-// Si estamos en una página interna, ponemos "Página | Nombre del Sitio"
+const siteBase = Astro.site ?? Astro.url;
+const canonicalUrl = url
+	? new URL(url, siteBase).toString()
+	: new URL(Astro.url.pathname, siteBase).toString();
+const ogImageUrl = new URL(image, siteBase).toString();
+
 const finalTitle = title === settings.title ? title : `${title} | ${settings.title}`;
 ---
 
@@ -35,13 +41,13 @@ const finalTitle = title === settings.title ? title : `${title} | ${settings.tit
 {settings.keywords && <meta name="keywords" content={settings.keywords} />}
 
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalUrl} />
 <meta property="og:title" content={finalTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={ogImageUrl} />
 
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalUrl} />
 <meta property="twitter:title" content={finalTitle} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta property="twitter:image" content={ogImageUrl} />
